@@ -655,6 +655,9 @@ $('mute').onclick=()=>{mute=!mute;if(mg)mg.gain.value=mute?0:.55;$('mute').setAt
 document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden||pz?AC.suspend():AC.resume()});
 function loop(n){requestAnimationFrame(loop);const ms=n-(last||n);last=n;if(document.hidden||pz)return;let dt=Math.min(ms/1000,.05);const st=Math.ceil(dt/.017)||1;for(let i=0;i<st;i++)tick(dt/st);if(TL())flakes(dt);else view();hud();music();
  if(ms>0&&ms<200){fa+=(ms-fa)*.05;if(fa>25&&q>.5&&n-slow>1200){q*=.85;slow=n;fa=18;res();if(!TL())view()}}}
+/* 달리는 동안 화면이 저절로 꺼지지 않게. 멈춤·처음·결과 화면에서는 풀어줌 */
+let wl=null,wb=false;async function awake(){const on=Q.phase=='play'&&!pz&&!document.hidden;if(wb||!navigator.wakeLock||on==!!wl)return;wb=true;try{if(on){const w=await navigator.wakeLock.request('screen');wl=w;w.addEventListener('release',()=>{if(wl==w)wl=null})}else{const w=wl;wl=null;await w.release()}}catch{}wb=false}
+setInterval(awake,1000);document.addEventListener('click',()=>setTimeout(awake,0));document.addEventListener('visibilitychange',awake);
 addEventListener('resize',fit);reset('title');fit();view();$('gt').textContent='썰매 타기';$('go').disabled=false;/*T*/requestAnimationFrame(loop);
 }}
 }</script></body></html>
