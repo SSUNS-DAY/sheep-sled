@@ -113,7 +113,7 @@ button{pointer-events:auto;border:0;border-radius:9cqh;background:var(--red);col
 #end .num{background:linear-gradient(#ee5f68,#d9434f);-webkit-background-clip:text;background-clip:text}#end b{color:#2f2c5e}#end p{color:#6f6c93}#cw2{color:#4a4778}#cw2 em{color:#d9434f}
 #hud{align-items:center;align-content:start}#tm{-webkit-text-stroke:0}#hud #tm>span{min-width:2.4em;text-align:left;font-size:1.15em;line-height:1.1;color:#ffe9c4;text-shadow:0 .04em .35em #3b2a7380}#hud #tm i,#hud #tm.hot i{color:inherit;text-shadow:inherit}#tm{align-items:center}#tm>span{margin:0}
 .pop.long{animation:hold 2.6s ease-out forwards!important}@keyframes hold{0%{transform:translate(-50%,-20%) scale(.4);opacity:0}9%{transform:translate(-50%,-90%) scale(1.12);opacity:1}15%,82%{transform:translate(-50%,-90%) scale(1);opacity:1}100%{transform:translate(-50%,-150%) scale(1);opacity:0}}
-.pop.long{filter:drop-shadow(0 0 .05em #4a3580) drop-shadow(0 0 .14em #4a3580) drop-shadow(0 .04em .3em #4a3580cc)}
+.pop.long{background:linear-gradient(#fffdf4 20%,#ffedbf 90%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .045em 0 #5a4390)}
 #hud #tm>span{transition:color 1.6s,text-shadow 1.6s}#hud #tm.dawn>span{color:#46347f;text-shadow:0 0 .35em #fff1dcb3}
 </style></head><body>
 <div id="g"><canvas id="gl" aria-label="양썰매 게임 화면"></canvas>
@@ -410,11 +410,12 @@ const GOLD=['#ffcf4a','#ffe59a','#ffb52e'].map(lin);
 function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{const a=Math.sin(Math.PI*(1-Q.rt/1.5))**2*(Q.rt>0),w=Math.sin(Math.PI*(1-Q.pt/.5))**2*(Q.pt>0);Q.punch=Math.max(a,w*.4);Q.glow=a}
  for(const l of Q.line)if(l.gl>0){l.gl=Math.max(0,l.gl-dt/2.4);if(Q.gp&&(Q.ge=(Q.ge||0)+dt)>.028&&l.gl>.25){Q.ge=0;const a=rnd(6.283),r=rnd(1.1,.5);Q.parts.push({x:Q.gp[0]+Math.cos(a)*r,y:Q.gp[1]-.3+rnd(.8),z:Q.gp[2]+Math.sin(a)*r,vx:Math.cos(a)*1.6,vy:rnd(5.5,3),vz:Math.sin(a)*1.6-Q.v*.8,l:rnd(1,.6),m:.8,c:GOLD[Math.random()*3|0],sz:rnd(.12,.05),e:5})}}
  Q.t+=dt;const play=Q.phase=='play',p=1-Q.left/LEN,z0=-Q.D;
- if(play){Q.left-=dt;if(Q.left<=0){Q.left=0;if(!Q.gate){Q.gate=-Q.D-46;Q.ents=Q.ents.filter(e=>e.z>Q.gate+8)}}}
+ if(play){Q.left-=dt;/* 현수막은 미리 지평선 너머에 세워 두고 다가가며 떠오르게 */
+ if(Q.left<=4.8&&!Q.gate){Q.gate=-Q.D-Math.max(142,Q.v*4.8+18);Q.ents=Q.ents.filter(e=>e.z>Q.gate+8)}if(Q.left<=0)Q.left=0}
  Q.stun=Math.max(0,Q.stun-dt);Q.inv=Math.max(0,Q.inv-dt);Q.boost=Math.max(0,Q.boost-dt);Q.shake=Math.max(0,Q.shake-dt*1.6);Q.gap+=(GAP-Q.gap)*Math.min(1,dt*3.2);
  let tv=Q.phase=='title'?0:Q.fin?0:Math.min(28,(13.5+9.5*p+Math.min(Q.combo,12)*.2)*(Q.boost>0?1.32:1));if(Q.stun>0)tv=5;Q.v+=(tv-Q.v)*Math.min(1,dt*(Q.fin?1.15:Q.stun>0?2:1.9));
  let st=play?steer():0;if(Q.phase=='title')st=0;
- if(Q.gate||Q.fin)st=cl(st+(Q.x>5?-1:Q.x<-5?1:0)*1.2,-1,1);if(Q.fin)st=0;
+ if(Q.gate&&-Q.D-Q.gate<50||Q.fin)st=cl(st+(Q.x>5?-1:Q.x<-5?1:0)*1.2,-1,1);if(Q.fin)st=0;
  Q.vx+=(st*13.5-Q.vx)*Math.min(1,dt*(Q.stun>.6?1.5:6.5));Q.x+=Q.vx*dt*cl(Q.v/9,.15,1);if(Math.abs(Q.x)>W0){Q.x=Math.sign(Q.x)*W0;Q.vx*=.4}
  Q.D+=Q.v*dt;const k=Math.floor(Q.D*4)+1,a=HI.length,b0=HI[a-1];for(let i=a;i<=k;i++)HI[i]=b0+(Q.x-b0)*(i-a+1)/(k-a+1);
  while(play&&!Q.gate&&Q.next<Q.D+92)Q.next+=spawn(Q.next);
