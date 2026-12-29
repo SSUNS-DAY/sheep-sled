@@ -551,9 +551,16 @@ function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{c
    if(Q.fin>T1+.9){Q.ga=Q.fin;Q.ents=[];Q.parts=[];$('tot').hidden=true;const f=$('fade');f.style.background='';f.classList.remove('on');void f.offsetWidth;f.classList.add('on');const r=Q.line.filter(l=>l.k=='red').length;$('cw2').innerHTML='<svg class="sh" viewBox="0 0 44 32" aria-hidden="true"><path d="M13 23v6M19 24v6M29 24v6M34 22v6" stroke="#e9cfa8" stroke-width="3.4" stroke-linecap="round"/><g fill="#fff3dc"><circle cx="16" cy="12" r="7"/><circle cx="24" cy="8.500" r="7"/><circle cx="32" cy="11" r="7"/><circle cx="36" cy="17" r="6"/><circle cx="30" cy="20" r="7"/><circle cx="20" cy="20" r="7"/></g><path d="M4 15c0-5 4-7 8-6.500 4 .5 6 4 5 8-1 4-4 6-7 5.500S4 19 4 15z" fill="#f6dcb6"/><circle cx="14" cy="8.500" r="4.600" fill="#fff3dc"/><circle cx="8.500" cy="15" r="1.250" fill="#2a2f66"/><circle cx="12.500" cy="16" r="1.250" fill="#2a2f66"/></svg>흰 양 <em>'+(N-r)+'</em><svg class="sh" viewBox="0 0 44 32" aria-hidden="true"><path d="M13 23v6M19 24v6M29 24v6M34 22v6" stroke="#e9cfa8" stroke-width="3.4" stroke-linecap="round"/><g fill="#f0626a"><circle cx="16" cy="12" r="7"/><circle cx="24" cy="8.500" r="7"/><circle cx="32" cy="11" r="7"/><circle cx="36" cy="17" r="6"/><circle cx="30" cy="20" r="7"/><circle cx="20" cy="20" r="7"/></g><path d="M4 15c0-5 4-7 8-6.500 4 .5 6 4 5 8-1 4-4 6-7 5.500S4 19 4 15z" fill="#f6dcb6"/><circle cx="14" cy="8.500" r="4.600" fill="#f0626a"/><circle cx="8.500" cy="15" r="1.250" fill="#2a2f66"/><circle cx="12.500" cy="16" r="1.250" fill="#2a2f66"/></svg>빨간 양 <em>'+r+'</em>';[0,1,2].forEach(i=>setTimeout(()=>baa(.85+i*.18,.5),500+i*260))}}
   else if(Q.fin>Q.ga+6&&Q.phase=='play'){finish()}}
  Q.cx+=(Q.x-Q.cx)*Math.min(1,dt*4.5);Q.roll+=((calm?0:-Q.vx*.0045)-Q.roll)*Math.min(1,dt*5)}
-const RK=[[0,'단출한 썰매','올해는 가볍게, 내 속도로 가요.'],[20,'인기 썰매','좋은 인연이 하나둘 모이는 해예요.'],[40,'양떼 대장','하는 일마다 줄줄이 풀리는 해예요.'],[65,'구름 부대','복이 꼬리에 꼬리를 무는 해예요.'],[85,'전설의 붉은 양','2027년은 당신의 해예요!']];
+/* 등급: [최소 마릿수, 칭호, 덕담 4개]. 덕담은 무작위, 바로 전 판과 같은 문구는 안 나옴 */
+const RK=[[0,'단출한 썰매',['올해는 가볍게, 내 속도로 가요.','작게 시작해서 크게 웃는 해예요.','서두르지 않아도 다 잘 풀려요.','가벼운 만큼 멀리 가는 해예요.']],
+[15,'인기 썰매',['좋은 인연이 하나둘 모이는 해예요.','반가운 소식이 먼저 찾아와요.','어딜 가도 내 편이 생기는 해예요.','웃을 일이 하나씩 늘어나요.']],
+[30,'양떼 대장',['하는 일마다 줄줄이 풀리는 해예요.','마음먹은 일은 꼭 해내는 해예요.','앞장서면 길이 열리는 해예요.','노력한 만큼 쑥쑥 크는 해예요.']],
+[50,'구름 부대',['복이 꼬리에 꼬리를 무는 해예요.','지갑도 마음도 포근한 해예요.','뭉게뭉게 좋은 일이 피어나요.','기다리던 일이 드디어 이루어져요.']],
+[70,'전설의 붉은 양',['2027년은 당신의 해예요!','올해의 주인공은 바로 당신이에요!','바라는 일이 전부 이루어져요!','붉은 양의 기운이 가득한 해예요!']]];
+let lastMs='';try{lastMs=localStorage.getItem('yangmsg')||''}catch{}
+const wish=a=>{const c=a.filter(m=>m!=lastMs);lastMs=c[Math.random()*c.length|0];try{localStorage.setItem('yangmsg',lastMs)}catch{}return lastMs};
 function finish(){Q.phase='end';const k=[...RK].reverse().find(q=>Q.n>=q[0]),nb=Q.n>best;if(nb){best=Q.n;try{localStorage.setItem('yangsled',best)}catch{}}
- $('tot').hidden=true;$('fin').textContent=Q.n;$('rk').textContent=k[1];$('ms').textContent=k[2];$('end').hidden=false}
+ $('tot').hidden=true;$('fin').textContent=Q.n;$('rk').textContent=k[1];$('ms').textContent=wish(k[2]);$('end').hidden=false}
 /* ===== 조종 ===== */
 const SEN=[26,18,12];let sen=1;try{sen=+(localStorage.getItem('yangsen')??1)}catch{}if(!(sen in SEN))sen=1;
 let rot=false,tilt=null,oriAt=0,drag=0,dst=null,mx=0,key={};
