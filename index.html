@@ -472,13 +472,15 @@ const lanes=()=>[-8.6,-4.3,0,4.3,8.6].sort(()=>Math.random()-.5);
 const ent=(ty,x,z,o={})=>Q.ents.push({ty,x,z,vx:0,vz:0,ry:Math.PI,s:rnd(9),t:0,...o});
 /* 한 판에 나오는 양은 늘 같다: 처음 1 + 흰 양 59 + 빨간 양 8(덤 4씩) = 100. 지난 시간에 맞춰 모자란 만큼 채워 내보냄 */
 const NW=59,NR=8;
-function spawn(d){const p=1-Q.left/LEN,z=-d,L=lanes(),u=cl((LEN-Q.left)/(LEN-7),0,1);Q.beat++;
- if(Q.sr<NR&&u>=(Q.sr+.62)/NR){Q.sr++;
+/* 판마다 나오는 순서를 새로 짬. 총 마릿수(NW, NR)는 항상 같음. rp: 빨간 양 시점(0~1), wa·wb·wp: 흰 양이 몰리고 뜸해지는 흐름 */
+function plan(){const g=.045,f=.91-g*(NR-1),a=[...Array(NR)].map(()=>rnd()*f).sort((x,y)=>x-y);Q.rp=a.map((v,i)=>.03+v+i*g);Q.wa=rnd(6,3)*(rnd()<.5?-1:1);Q.wb=1+Math.floor(rnd(3));Q.wp=rnd(6.283)}
+function spawn(d){if(!Q.rp)plan();const p=1-Q.left/LEN,z=-d,L=lanes(),u=cl((LEN-Q.left)/(LEN-7),0,1);Q.beat++;
+ if(Q.sr<NR&&u>=Q.rp[Q.sr]){Q.sr++;
   if(rnd()<.55){const x=rnd(4.5,-4.5);ent('rock',x-4.4,z,{r:rnd(.95,.6)});ent('rock',x+4.4,z,{r:rnd(.95,.6)});ent('red',x,z,{b:'gate',hx:x})}
   else{ent('red',L[0],z,{b:'run'});ent('rock',L[1],z-13,{r:rnd(.95,.6)})}return 27}
  const nr=p<.12?(rnd()<.6?1:0):p<.5?1+(rnd()<.45):2+(rnd()<.35);
  for(let i=0;i<nr;i++)ent('rock',L[i]+rnd(.9,-.9),z-rnd(5,-3),{r:.48+.54*Math.pow(rnd(),1.2)});
- const x=L[4],n=Math.min(u>=1?6:4,NW-Q.sw,Math.max(1,Math.ceil(2+u*(NW-2)-Q.sw)));Q.sw+=n;
+ const x=L[4],n=Math.min(u>=1?6:4,NW-Q.sw,Math.max(1,Math.ceil(2+u*(NW-2)+Q.wa*Math.sin(Q.wb*u*6.283+Q.wp)*Math.min(1,u*6,(1-u)*6)+rnd(1.2,-1.2)*(u<1)-Q.sw)));Q.sw+=n;
  if(n==1){const q=rnd();ent('white',x,z-6,q<.28?{b:'cross',vx:rnd()<.5?4:-4}:q<.6?{b:'run'}:q<.82?{b:'come'}:{b:'shy'})}
  else if(n==2&&rnd()<.5){ent('white',x,z-4,{b:rnd()<.5?'come':'run'});ent('white',cl(x+(x>0?-4.3:4.3),-8.6,8.6),z-14,{b:'come'})}
  else for(let i=0;i<n;i++)ent('white',x+(i%2?.5:-.5),z-4-i*3.4,{b:'herd',hx:x,s:i*.5});
