@@ -512,7 +512,7 @@ function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{c
  for(const l of Q.line)if(l.gl>0){l.gl=Math.max(0,l.gl-dt/2.4);if(Q.gp&&(Q.ge=(Q.ge||0)+dt)>.028&&l.gl>.25){Q.ge=0;const a=rnd(6.283),r=rnd(1.1,.5);Q.parts.push({x:Q.gp[0]+Math.cos(a)*r,y:Q.gp[1]-.3+rnd(.8),z:Q.gp[2]+Math.sin(a)*r,vx:Math.cos(a)*1.6,vy:rnd(5.5,3),vz:Math.sin(a)*1.6-Q.v*.8,l:rnd(1,.6),m:.8,c:GOLD[Math.random()*3|0],sz:rnd(.12,.05),e:5})}}
  if(CF.length)goldTick(dt);
  Q.t+=dt;const play=Q.phase=='play',p=1-Q.left/LEN,z0=-Q.D;
- /* 설명 창이 사라지고 0.7초 뒤부터 2초에 걸쳐 천천히 다가감 */
+ /* 설명 창이 사라지고 0.35초 뒤부터 2초에 걸쳐 천천히 다가감 */
  if(play&&Q.zm>0&&Q.intro<=.5)Q.zm=Math.max(0,Q.zm-dt/2);
  if(play&&Q.intro>0){const a=Q.intro;Q.intro=Math.max(0,a-dt);if(a>.5&&Q.intro<=.5)$('how').classList.add('out');if(!Q.intro)go60()}
  else if(play){Q.left-=dt;/* 현수막은 미리 지평선 너머에 세워 두고 다가가며 떠오르게 */
@@ -738,7 +738,7 @@ function flakes(dt){ride(dt);const w=box.clientWidth,h=box.clientHeight,d=Math.m
 let last=0,hudN=-1,hudT=-1,slow=0;
 function hud(){$('hud').classList.toggle('bye',Q.left<=0&&!!Q.gate);$('pr').style.transform='scaleX('+Math.max(0,Q.left/LEN).toFixed(4)+')';if(Q.n!=hudN)$('cnt').textContent=hudN=Q.n;const s=Math.ceil(Q.left);if(s!=hudT){$('sec').textContent=hudT=s;$('tm').classList.toggle('hot',s<=10);$('tm').classList.toggle('dawn',s<=LEN*.27);if(s==10&&Q.phase=='play')pop('곧 해가 떠요!','r long')}}
 const INT=4.9,go60=()=>{$('how').hidden=true;$('hud').hidden=false;$('hud').classList.add('in');pop('출발!','g go');ting()};
-function start(skip){$('fade').classList.remove('on');void $('fade').offsetWidth;$('fade').style.background='#1d2358';$('fade').classList.add('on');reset('play');slow=performance.now()+1500;fa=16;hudN=hudT=-1;$('gear').hidden=$('title').hidden=$('end').hidden=$('tot').hidden=true;Q.intro=skip===1?0:INT;$('hud').classList.remove('in');Q.zm=Q.intro?1.35:0;if(Q.intro)Q.next=Q.D+94;$('hud').hidden=Q.intro>0;$('how').classList.remove('out');$('how').hidden=!Q.intro;const h=$('hint'),co=matchMedia('(pointer:coarse)').matches;h.hidden=true;const tx=()=>$('hc').textContent=tilt!=null?'좌우로 기울여요':co?'누른 채 좌우로 밀어요':'마우스를 좌우로';tx();setTimeout(tx,700)}
+function start(skip){$('fade').classList.remove('on');void $('fade').offsetWidth;$('fade').style.background='#1d2358';$('fade').classList.add('on');reset('play');slow=performance.now()+1500;fa=16;hudN=hudT=-1;$('gear').hidden=$('title').hidden=$('end').hidden=$('tot').hidden=true;Q.intro=skip===1?0:INT;$('hud').classList.remove('in');Q.zm=Q.intro?1.18:0;if(Q.intro)Q.next=Q.D+94;$('hud').hidden=Q.intro>0;$('how').classList.remove('out');$('how').hidden=!Q.intro;const h=$('hint'),co=matchMedia('(pointer:coarse)').matches;h.hidden=true;const tx=()=>$('hc').textContent=tilt!=null?'좌우로 기울여요':co?'누른 채 좌우로 밀어요':'마우스를 좌우로';tx();setTimeout(tx,700)}
 $('go').onclick=async()=>{snd();$('go').disabled=true;$('gt').textContent='센서 확인 중';$('msg').textContent='';const m=await ask();$('go').disabled=false;$('title').classList.toggle('q',!!m);if(m){$('gt').textContent='기울기 켜기';$('fg').hidden=false;$('msg').textContent=m;return}$('gt').textContent='썰매 타기';baa(1);start()};
 const mark=()=>[...$('sn').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==sen));mark();[...$('sn').children].forEach((b,i)=>b.onclick=()=>{sen=i;mark();try{localStorage.setItem('yangsen',i)}catch{}});
 $('gear').onclick=()=>{$('set').hidden=false};$('ok').onclick=()=>{$('set').hidden=true};
