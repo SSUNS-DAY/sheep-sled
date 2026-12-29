@@ -400,7 +400,7 @@ function take(e){e.dead=1;const red=e.ty=='red',n=red?5:1;Q.n+=n;Q.combo++;
  for(let i=1;i<n;i++){const p=Q.line.length*GAP,l=mk('white',p);l.j=1+i*.16;l.fx=px(-Q.D+p)+(i%2?1:-1)*rnd(5.5,4);l.fz=-Q.D+p-5;Q.line.push(l)}
  puff(e.x,1,e.z,red?16:12,SN,red?1.2:.9);const GD=lin('#ffd25a');for(let i=0;i<(red?26:7);i++){const a=i/(red?26:7)*6.283;Q.parts.push({x:e.x,y:1.1,z:e.z,vx:Math.cos(a)*(red?6.5:4),vy:rnd(6,3)*(red?1.2:.8),vz:Math.sin(a)*(red?6.5:4)-Q.v*.9,l:red?1:.6,m:.8,c:red?GOLD[i%3]:GD,sz:red?rnd(.15,.07):.09,e:5})}
  wave(red?1.7:1.25);if(red){Q.rt=1.5;Q.line[0].gl=1;pop('+'+n,'g')}else{Q.pt=.5;pop('+1')}{const c=$('cnt').closest('.num');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}if(navigator.vibrate)try{navigator.vibrate(red?[20,40,30]:12)}catch{}baa(red?.8:1+Math.min(Q.combo,10)*.05);if(red){Q.boost=3;ting()}}
-function crash(e){if(Q.boost>0){e.dead=1;puff(e.x,.8,e.z,22,GY,1.4,.24);thud(.5);Q.shake=.3;return}
+function crash(e){Q.boost=0;
  Q.stun=1.15;Q.inv=1.7;Q.combo=0;Q.shake=.7;Q.v=2.5;Q.vx=(Q.x>e.x?1:-1)*7;puff(e.x,.8,e.z,26,SN,1.2,.17);wave(-1.7);Q.gap=1.95;thud(1);if(navigator.vibrate)try{navigator.vibrate(60)}catch{}
  if(Q.line.length>3)[1,2,3].forEach(i=>setTimeout(()=>baa(1.1+i*.12,.5),i*110))}
 const GOLD=['#ffcf4a','#ffe59a','#ffb52e'].map(lin);
