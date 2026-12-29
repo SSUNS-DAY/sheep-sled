@@ -181,7 +181,8 @@ const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true,powerPreference:'high
 if(!gl){$('msg').textContent='이 브라우저에서는 3D를 표시할 수 없어요. 크롬이나 사파리 최신 버전으로 열어주세요.'}else{
 const lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
 /* 지형과 길: JS와 셰이더가 같은 식을 씀 */
-const HI=[];const px=z=>{const k=-z*4,i=Math.floor(k),a=HI[i]??HI[HI.length-1]??0,b=HI[i+1]??HI[HI.length-1]??0;return a+(b-a)*(k-i)};
+const HI=[];/* 지나온 길: 0.25마다의 좌우 위치. 맨 앞은 지금 정확한 위치(hd,hx)와 바로 이어서 떨림이 없게 */
+let hd=1e9,hx=0;const px=z=>{const k=-z*4,i=Math.floor(k);if(k<0)return HI[0]??0;if(k>=hd)return hx;const a=HI[i]??HI[HI.length-1]??0;if(i+1>hd)return a+(hx-a)*(k-i)/(hd-i);const b=HI[i+1]??HI[HI.length-1]??0;return a+(b-a)*(k-i)};
 let BH=8;const hh=(x,z)=>{if(BH<.1)return 0;const b=Math.max(Math.abs(x)-12,0),q=x>0?2.1:0;
  const a=1-Math.abs(Math.sin(z*.13+Math.sin(x*.21+q)*.9+q)),c=1-Math.abs(Math.sin(z*.37+x*.29+q)),d=1-Math.abs(Math.sin(z*.83-x*.61));
  return BH*(1-Math.exp(-b*b*.016))*(.42+.5*a+.22*c+.09*d)+.25*Math.sin(x*.42+z*.21)*Math.sin(z*.15-x*.12)};
@@ -463,7 +464,7 @@ function goldTick(dt){for(const p of CF){if(p.up){p.vx*=Math.exp(-dt*1.5);p.vy+=
 const CG=[['#ffe48c','#c98a1c'],['#ffd04a','#b87412'],['#fff1b8','#dba637'],['#f9bc36','#a8650f'],['#ffda6b','#c07f1a']];
 function goldDraw(){const c=$('cf');if(!CF.length){if(!c.hidden)c.hidden=true;return}c.hidden=false;const w=box.clientWidth,h=box.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!=(w*d|0)||c.height!=(h*d|0)){c.width=w*d|0;c.height=h*d|0}cfc.setTransform(1,0,0,1,0,0);cfc.clearRect(0,0,c.width,c.height);const H=h*d;
  for(const p of CF){if(p.y<-.05)continue;const k=Math.cos(p.f),ca=Math.cos(p.a),sa=Math.sin(p.a),W=p.w*H,L=p.h*H*Math.max(.1,Math.abs(k));cfc.setTransform(ca,sa,-sa,ca,p.x*H,p.y*H);cfc.fillStyle=CG[p.c][k>0?0:1];cfc.beginPath();cfc.moveTo(-W/2,-L/2);cfc.quadraticCurveTo(0,-L*.5-W*.12*k,W/2,-L/2);cfc.lineTo(W/2,L/2);cfc.quadraticCurveTo(0,L*.5-W*.12*k,-W/2,L/2);cfc.fill();if(k>.86){cfc.fillStyle='#fffbe6b0';cfc.fillRect(-W*.36,-L*.34,W*.72,L*.26)}}}
-function reset(phase){CF.length=0;HI.length=0;for(let i=0;i<120;i++)HI.push(0);
+function reset(phase){hd=1e9;hx=0;CF.length=0;HI.length=0;for(let i=0;i<120;i++)HI.push(0);
  Q={phase,t:0,left:LEN,D:20,x:0,vx:0,v:phase=='title'?9:6,n:1,line:[{k:'lead',p:0,s:0,sv:0,hit:0,j:0}],ents:[],parts:[],next:60,beat:0,sw:0,sr:0,stun:0,inv:0,boost:0,combo:0,shake:0,gap:GAP,cx:0,roll:0,fin:0,gate:null,hue:0};
  if(phase=='title'){Q.D=430;Q.next=1e9;Q.v=0;HI.length=0;for(let i=0;i<=430*4+4;i++){const u=430-i/4;HI.push(u>0?Math.sin(u*.075)*u*.085:0)}Q.line[0].k='red';for(let i=0;i<9;i++)Q.line.push(mk('white',(i+1)*GAP))}}
 const TL=()=>Q.phase=='title';const mk=(k,p)=>({k,p,s:0,sv:0,hit:0,j:0});
@@ -524,8 +525,8 @@ function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{c
  {const w=play&&!Q.fin?cl((Q.v-17)/11,0,1):0;Q.vw=(Q.vw||0)+(w-(Q.vw||0))*Math.min(1,dt*2.2)}
  let st=play?steer():0;if(Q.phase=='title')st=0;
  if(Q.gate&&-Q.D-Q.gate<50||Q.fin)st=cl(st+(Q.x>5?-1:Q.x<-5?1:0)*1.2,-1,1);if(Q.fin)st=0;
- Q.vx+=(st*13.5-Q.vx)*Math.min(1,dt*(Q.stun>.6?1.5:6.5));Q.x+=Q.vx*dt*cl(Q.v/9,.15,1);if(Math.abs(Q.x)>W0){Q.x=Math.sign(Q.x)*W0;Q.vx*=.4}
- Q.D+=Q.v*dt;const k=Math.floor(Q.D*4)+1,a=HI.length,b0=HI[a-1];for(let i=a;i<=k;i++)HI[i]=b0+(Q.x-b0)*(i-a+1)/(k-a+1);
+ const qx0=Q.x;Q.vx+=(st*13.5-Q.vx)*Math.min(1,dt*(Q.stun>.6?1.5:6.5));Q.x+=Q.vx*dt*cl(Q.v/9,.15,1);if(Math.abs(Q.x)>W0){Q.x=Math.sign(Q.x)*W0;Q.vx*=.4}
+ const p0=Q.D*4;Q.D+=Q.v*dt;hd=Q.D*4;hx=Q.x;if(Q.phase!='title'){const f=Math.floor(p0)+1;if(HI.length>f)HI.length=f;for(let i=f;i<=hd;i++)HI[i]=qx0+(hx-qx0)*(i-p0)/(hd-p0)}else hd=1e9;
  while(play&&!Q.gate&&Q.next<Q.D+92)Q.next+=spawn(Q.next);
  const zl=-Q.D;
  for(const e of Q.ents){const d=zl-e.z;if(e.ty=='rock'){if(play&&Q.inv<=0&&Math.abs(d)<e.r+.95&&Math.hypot(d*.85,Q.x-e.x)<e.r*.92+.55)crash(e);continue}
@@ -752,9 +753,10 @@ $('mute').onclick=()=>{mute=!mute;if(mg)mg.gain.value=mute?0:.55;$('mute').setAt
 const gone=()=>{away=true;if(!pz)hold(true);if(AC&&AC.state=='running')AC.suspend()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gone();else if(AC&&!pz)resume()});addEventListener('pagehide',gone);
 for(const e of['touchend','click'])document.addEventListener(e,()=>{if(AC&&!pz&&(away||stuck||AC.state!='running'))snd()},true);
-let rate=16.7,rl=0;function loop(n){requestAnimationFrame(loop);const gp=n-rl;rl=n;if(gp>2&&gp<40)rate+=(gp-rate)*.05;
+let rate=16.7,rl=0,sm=16.7,er=0;function loop(n){requestAnimationFrame(loop);const gp=n-rl;rl=n;if(gp>2&&gp<40)rate+=(gp-rate)*.05;
  /* 120Hz 폰은 두 번에 한 번(초당 60장), 결과 창이 뜬 뒤에는 초당 30장 */
- if(last&&n-last<(Q.phase=='end'?31:rate<10?15:0))return;const ms=n-(last||n);last=n;if(document.hidden||pz)return;let dt=Math.min(ms/1000,.05);const st=Math.ceil(dt/.017)||1;for(let i=0;i<st;i++)tick(dt/st);if(TL())flakes(dt);else view();hud();music();
+ if(last&&n-last<(Q.phase=='end'?31:rate<10?rate*1.5:0))return;const ms=n-(last||n);last=n;if(document.hidden||pz)return;/* 그리는 간격이 들쭉날쭉해도 움직임은 고르게(전체 시간은 그대로 맞춤) */
+ let mu=ms;if(ms>0&&ms<60){if(Math.abs(ms-sm)>12){sm=ms;er=0}sm+=(ms-sm)*.1;mu=Math.max(1,sm+er*.12);er+=ms-mu}let dt=Math.min(mu/1000,.05);const st=Math.ceil(dt/.017)||1;for(let i=0;i<st;i++)tick(dt/st);if(TL())flakes(dt);else view();hud();music();
  if(ms>0&&ms<200&&Q.phase!='end'){fa+=(ms-fa)*.05;if(fa>25&&q>.5&&n-slow>1200){q*=.85;slow=n;fa=18;res();if(!TL())view()}}}
 /* 달리는 동안 화면이 저절로 꺼지지 않게. 멈춤·처음·결과 화면에서는 풀어줌 */
 let wl=null,wb=false;async function awake(){const on=Q.phase=='play'&&!pz&&!document.hidden;if(wb||!navigator.wakeLock||on==!!wl)return;wb=true;try{if(on){const w=await navigator.wakeLock.request('screen');wl=w;w.addEventListener('release',()=>{if(wl==w)wl=null})}else{const w=wl;wl=null;await w.release()}}catch{}wb=false}
