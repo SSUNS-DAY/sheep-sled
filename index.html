@@ -556,7 +556,7 @@ function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{c
  else if(play){Q.left-=dt;/* 현수막은 미리 지평선 너머에 세워 두고 다가가며 떠오르게 */
  if(Q.left<=4.8&&!Q.gate){Q.gate=-Q.D-Math.max(142,Q.v*4.8+18);Q.ents=Q.ents.filter(e=>e.z>Q.gate+8)}if(Q.left<=0)Q.left=0}
  Q.stun=Math.max(0,Q.stun-dt);Q.inv=Math.max(0,Q.inv-dt);Q.boost=Math.max(0,Q.boost-dt);Q.shake=Math.max(0,Q.shake-dt*1.6);Q.gap+=(GAP-Q.gap)*Math.min(1,dt*3.2);
- let tv=Q.phase=='title'?0:Q.fin?0:Math.min(28,(13.5+9.5*p+Math.min(Q.combo,12)*.2)*(Q.boost>0?1.32:1));if(Q.stun>0)tv=5;Q.v+=(tv-Q.v)*Math.min(1,dt*(Q.fin?1.15:Q.stun>0?2:1.9));
+ let tv=Q.phase=='title'?0:Q.fin?0:Math.min(28,(13.5+9.5*p+Math.min(Q.combo,12)*.2));if(Q.stun>0)tv=5;Q.v+=(tv-Q.v)*Math.min(1,dt*(Q.fin?1.15:Q.stun>0?2:1.9));
  {const w=play&&!Q.fin?cl((Q.v-17)/11,0,1):0;Q.vw=(Q.vw||0)+(w-(Q.vw||0))*Math.min(1,dt*2.2)}
  let st=play?steer():0;if(Q.phase=='title')st=0;
  if(Q.gate&&-Q.D-Q.gate<50||Q.fin)st=cl(st+(Q.x>5?-1:Q.x<-5?1:0)*1.2,-1,1);if(Q.fin)st=0;
