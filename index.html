@@ -190,6 +190,12 @@ const GH=`float px(float z){float d=clamp(z-ZL,0.,62.);int i=int(d);return mix(T
 float hh(vec2 p){if(BH<.1)return 0.;float x=p.x,z=p.y,b=max(abs(x)-12.,0.),q=x>0.?2.1:0.;
 float a=1.-abs(sin(z*.13+sin(x*.21+q)*.9+q)),c=1.-abs(sin(z*.37+x*.29+q)),d=1.-abs(sin(z*.83-x*.61));
 return BH*(1.-exp(-b*b*.016))*(.42+.5*a+.22*c+.09*d)+.25*sin(x*.42+z*.21)*sin(z*.15-x*.12);}`;
+/* 색보정 '시네마틱': 그림자는 푸르게, 밝은 곳은 따뜻하게, 명암 키움. K0=명암, K1=세기(0이면 끔) */
+const GRADE=`
+vec3 GRDE(vec3 x){const float K0=.42,K1=1.;vec3 q=clamp(x,0.,1.);float l=dot(q,vec3(.2126,.7152,.0722)),s=pow(clamp(1.-l*2.,0.,1.),1.5),h=pow(clamp((l-.45)/.55,0.,1.),1.3),m=1.-s-h;
+vec3 y=clamp(q+s*vec3(-.035,-.005,.03)+m*vec3(.012,0.,-.005)+h*vec3(.045,.012,-.045),0.,1.);y=mix(y,y*y*(3.-2.*y),K0);l=dot(y,vec3(.2126,.7152,.0722));
+float r=max(y.r,max(y.g,y.b))-min(y.r,min(y.g,y.b));y=clamp(l+(y-l)*(1.+.12*(1.-r)),0.,1.);return mix(q,y,K1);}
+`;
 const HD=`#version 300 es
 precision highp float;precision highp int;
 uniform mat4 VP,LV;uniform vec3 E,L,LC,AM,GR,FOG;uniform float FD,RIM,ZL,ZS,SH,TM,BH,FL,FN,NT,SD;uniform vec4 PL;/*K*/uniform int ST,TER,WT;/*K*/uniform float TX[64];`;
@@ -205,7 +211,7 @@ else{vec3 s=vec3(dot(M[0].xyz,M[0].xyz),dot(M[1].xyz,M[1].xyz),dot(M[2].xyz,M[2]
 W=w;if(SHD>.5){gl_Position=LV*vec4(w,1);return;}
 float d=ZL-w.z;w.y-=.002*d*d;if(CV>0.&&(TER==1||W.y<9.6)){float q=max(d-CE-.8*sin(w.x*.33)-.5*sin(w.x*.81+1.),0.);w.y-=CV*q*q;}gl_Position=VP*vec4(w,1);}`;
 const FS=HD+GH+`
-uniform float CV;in vec3 W,N,O;in float AV;flat in mat3 RM;in vec4 K;out vec4 o;uniform highp sampler2DShadow SM;uniform vec3 SNOW,ROCK;uniform sampler2D SX,BN;
+uniform float CV;in vec3 W,N,O;in float AV;flat in mat3 RM;in vec4 K;out vec4 o;${GRADE}uniform highp sampler2DShadow SM;uniform vec3 SNOW,ROCK;uniform sampler2D SX,BN;
 float h1(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -276,11 +282,11 @@ else if(m>.5&&m<1.5){float vn=max(dot(normalize(N),V),0.);vec3 sd=normalize(vec3
 c*=mix(vec3(.93,.87,.95),vec3(1.06,.95,.84),bk);c+=al*vec3(1.,.47,.2)*(.25*bk+.95*rm);}}
 if(!T&&TER==0&&(K.a>8.5&&K.a<12.5||K.r>1.2&&K.a<.5)){float b=smoothstep(-.35,.8,dot(n,normalize(vec3(-W.x*.04,.6,-.8))));c*=mix(vec3(1),mix(vec3(1.04,.84,.94),vec3(1.3,.95,.82),b),SD);}
 float D=distance(E,W),f=1.-exp(-pow(max(D-14.,0.)*FD,1.5));c=mix(c,FOG,f);if(D>26.){float mi=smoothstep(26.,74.,D)*exp(-max(W.y,0.)*.42)*(.55+.45*ns(vec3(W.x*.07+TM*.12,2.,W.z*.05)));c=mix(c,FOG*1.12+SD*vec3(.22,.1,.04),mi*.5);}
-c=c*(1.+c*.1)/(1.+c*.36);o=vec4(pow(c*1.17,vec3(1./2.2)),1);}`;
+c=c*(1.+c*.1)/(1.+c*.36);o=vec4(GRDE(pow(c*1.17,vec3(1./2.2))),1);}`;
 const SV=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,.99999,1);}`;
 const SF=`#version 300 es
-precision highp float;out vec4 o;uniform vec3 R,U,F,S0,S1,S2,M0,M1,M2,SC;uniform vec2 RS;uniform float FV,TS,SR,SY,NT,DW,PX,NN,ED,HB;uniform vec3 MO,TG,TL;uniform sampler2D PB;uniform int TY;
+precision highp float;out vec4 o;${GRADE}uniform vec3 R,U,F,S0,S1,S2,M0,M1,M2,SC;uniform vec2 RS;uniform float FV,TS,SR,SY,NT,DW,PX,NN,ED,HB;uniform vec3 MO,TG,TL;uniform sampler2D PB;uniform int TY;
 float h(float i){return fract(sin(i*127.1+3.7)*4375.5);}
 float l1(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f);}
 float fb(float x){return l1(x)*.52+l1(x*2.13+7.)*.26+l1(x*4.7+3.)*.13+l1(x*10.3)*.06+l1(x*23.)*.03;}
@@ -313,7 +319,7 @@ vec3 gw=vec3(1.,.8,.5)*.62*exp(-g*g*46.)+vec3(1.,.6,.3)*.46*exp(-g*5.2)+vec3(1.,
 sk+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)*.012*DW;}
 sk=mix(sk,mix(vec3(1.5,.42,.13),vec3(1.25,.17,.055),smoothstep(SR,SR*.35,r)),smoothstep(SR+.004,SR-.004,r)*step(.01,DW));
 vec3 ld=p*TL+DW*(vec3(1.,.55,.3)*.42*exp(-r*5.)+vec3(.25,.12,.1)*smoothstep(.5,0.,pv)*.35);if(ED>.5){float lm=dot(ld,vec3(.3,.55,.15)),ns=exp(-abs(q2.x)*1.5),up=smoothstep(.25,.75,texture(PB,vec2(u,.6687+(1.-min(pv+.022,.996))*.331)).r);ld=mix(ld,lm*vec3(.98,.78,1.12),.35)*mix(vec3(.5,.45,.62),vec3(.62,.46,.5),ns);ld+=vec3(1.,.56,.3)*max(A-up,0.)*(.12+.5*ns);float hz=smoothstep(-.03,-.155,e);hz=hz*(.86+.14*sin(az*9.+sin(az*23.+TS*.05)+TS*.04));ld=mix(ld,vec3(1.,.76,.7),clamp(.02+hz*.33,0.,1.));}ld=mix(ld,vec3(.80,.55,.62),HB*.34);c=mix(sk,ld,A);c=mix(c,mix(mix(S2,S1,.35)*.8,vec3(.66,.47,.53),ED),smoothstep(-.165,-.2,e));}
-o=vec4(pow(c,vec3(1./2.2)),1);}`;
+o=vec4(GRDE(pow(c,vec3(1./2.2))),1);}`;
 const PV=`#version 300 es
 precision highp float;uniform mat4 VP;uniform vec3 E;uniform float TM,PS;out float a;
 void main(){float i=float(gl_VertexID);vec3 r=fract(sin(vec3(i,i+.3,i+.7)*vec3(12.98,78.23,37.71))*43758.5);
@@ -635,10 +641,10 @@ x.textAlign='center';x.textBaseline='middle';x.font='600 144px "Fredoka","Jua",s
 x.fillStyle='rgba(38,20,20,.6)';x.fillText(T,941,138,1640);x.strokeStyle='#c9a07c';x.lineWidth=9;x.strokeText(T,936,130,1640);const f=x.createLinearGradient(0,70,0,190);f.addColorStop(0,'#fff6e4');f.addColorStop(1,'#f3d9ba');x.fillStyle=f;x.fillText(T,936,127,1640)}gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0)};dr();document.fonts?.load('600 148px "Fredoka"','HAPPY').then(dr).catch(()=>{})}
 const AB=[[0.04836, 0.06585, 0.15997, 0.30357, 0.7904], [0.27083, 0.08817, 0.21726, 0.26786, 1.2167], [0.55878, 0.05022, 0.14435, 0.31585, 0.6855], [0.82292, 0.03125, 0.12174, 0.3291, 0.5549], [0.00893, 0.49107, 0.24256, 0.12388, 2.9369], [0.29911, 0.4096, 0.1622, 0.21987, 1.1066], [0.53795, 0.45759, 0.17262, 0.16518, 1.5676], [0.80952, 0.40179, 0.12946, 0.23549, 0.8246], [0.08929, 0.65527, 0.07366, 0.31641, 0.3486], [0.22396, 0.76953, 0.24219, 0.16406, 2.2143], [0.50781, 0.70703, 0.20117, 0.24121, 1.251], [0.73661, 0.76674, 0.25149, 0.16853, 2.2384]];const BQ=prog(`#version 300 es
 precision highp float;layout(location=0)in vec3 P;layout(location=1)in vec3 T;uniform mat4 VP;uniform float ZL;uniform vec3 E;out vec3 v;out float d;void main(){vec3 p=P;float q=ZL-p.z;p.y-=.002*q*q;d=distance(p,E);v=T;gl_Position=VP*vec4(p,1);if(T.z>.5)gl_Position.z-=.25;}`,`#version 300 es
-precision highp float;in vec3 v;in float d;uniform sampler2D AX;uniform vec3 TT,FG,SC;uniform float NT,DK;out vec4 o;void main(){vec4 t=texture(AX,v.xy);float vis=smoothstep(92.,70.,d);if(v.z>.5){float a=t.a*.34*vis*smoothstep(60.,20.,d);o=vec4(SC*a,a);return;}float a=smoothstep(.12,.7,t.a)*vis;if(a<.06)discard;vec3 k=t.rgb/max(t.a,.02);float w=smoothstep(.16,.4,k.r-k.b)*smoothstep(.5,.8,k.r);vec3 c=pow(k,vec3(2.2))*1.12;{float g=dot(c,vec3(.3,.55,.15)),lt=clamp(v.z/.45,0.,1.),ed=1.-smoothstep(.25,.95,textureLod(AX,v.xy,3.2).a);
+precision highp float;in vec3 v;in float d;uniform sampler2D AX;uniform vec3 TT,FG,SC;uniform float NT,DK;out vec4 o;${GRADE}void main(){vec4 t=texture(AX,v.xy);float vis=smoothstep(92.,70.,d);if(v.z>.5){float a=t.a*.34*vis*smoothstep(60.,20.,d);o=vec4(SC*a,a);return;}float a=smoothstep(.12,.7,t.a)*vis;if(a<.06)discard;vec3 k=t.rgb/max(t.a,.02);float w=smoothstep(.16,.4,k.r-k.b)*smoothstep(.5,.8,k.r);vec3 c=pow(k,vec3(2.2))*1.12;{float g=dot(c,vec3(.3,.55,.15)),lt=clamp(v.z/.45,0.,1.),ed=1.-smoothstep(.25,.95,textureLod(AX,v.xy,3.2).a);
  vec3 b=mix(c,vec3(g)*vec3(1.05,.98,1.),.55);float L=smoothstep(.2,.95,lt*.8+g*.35);
  vec3 h=b*mix(vec3(1.2,.66,.98),vec3(2.6,1.16,.92),L)*1.18;h+=(.25+g)*vec3(1.,.42,.26)*.75*ed*(.25+.75*lt);h=h*(1.+h*.12)/(1.+h*.34);
- c=mix(mix(c*TT,h,DK*1.),c*2.1,w);}c=mix(c,FG,(1.-exp(-max(d-26.,0.)*.011))*(1.-w*.7));o=vec4(pow(c,vec3(1./2.2))*a,a);}`),bqa=new Float32Array(6*6*700),bqb=gl.createBuffer(),bqv=gl.createVertexArray();
+ c=mix(mix(c*TT,h,DK*1.),c*2.1,w);}c=mix(c,FG,(1.-exp(-max(d-26.,0.)*.011))*(1.-w*.7));o=vec4(GRDE(pow(c,vec3(1./2.2)))*a,a);}`),bqa=new Float32Array(6*6*700),bqb=gl.createBuffer(),bqv=gl.createVertexArray();
 gl.bindVertexArray(bqv);gl.bindBuffer(gl.ARRAY_BUFFER,bqb);gl.bufferData(gl.ARRAY_BUFFER,bqa.byteLength,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.bindVertexArray(null);
 {const im=$('ax'),up=()=>{gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0)};im.complete&&im.naturalWidth?up():im.onload=up}
 /* 마지막 해돋이 장면에 더하는 작은 눈꽃 나무(서로 겹치지 않게 고른 자리) */
