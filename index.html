@@ -504,7 +504,7 @@ const CG=[['#ffe48c','#c98a1c'],['#ffd04a','#b87412'],['#fff1b8','#dba637'],['#f
 function goldDraw(){const c=$('cf');if(!CF.length){if(!c.hidden)c.hidden=true;return}c.hidden=false;const w=box.clientWidth,h=box.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!=(w*d|0)||c.height!=(h*d|0)){c.width=w*d|0;c.height=h*d|0}cfc.setTransform(1,0,0,1,0,0);cfc.clearRect(0,0,c.width,c.height);const H=h*d;
  for(const p of CF){if(p.y<-.05)continue;const k=Math.cos(p.f),ca=Math.cos(p.a),sa=Math.sin(p.a),W=p.w*H,L=p.h*H*Math.max(.1,Math.abs(k));cfc.setTransform(ca,sa,-sa,ca,p.x*H,p.y*H);cfc.fillStyle=CG[p.c][k>0?0:1];cfc.beginPath();cfc.moveTo(-W/2,-L/2);cfc.quadraticCurveTo(0,-L*.5-W*.12*k,W/2,-L/2);cfc.lineTo(W/2,L/2);cfc.quadraticCurveTo(0,L*.5-W*.12*k,-W/2,L/2);cfc.fill();if(k>.86){cfc.fillStyle='#fffbe6b0';cfc.fillRect(-W*.36,-L*.34,W*.72,L*.26)}}}
 /* 속도: 처음은 천천히, 끝까지 고르게 빨라짐. 빨간 양을 태워도 그대로 */
-const SPD=(p,c)=>12.85+18.65*Math.pow(Math.min(1,p+5/60),1.15)+c*.12;
+const SPD=(p,c)=>{const v=12.85+18.65*Math.pow(Math.min(1,p+5/60),1.15)+c*.12;return v>22?22+(v-22)*.8:v};/* 22를 넘는 빠른 구간만 살짝 눌러 줌 */
 function reset(phase){hd=1e9;hx=0;CF.length=0;HI.length=0;for(let i=0;i<120;i++)HI.push(0);
  Q={phase,t:0,left:LEN,D:20,x:0,vx:0,v:phase=='title'?9:6,n:1,line:[{k:'lead',p:0,s:0,sv:0,hit:0,j:0}],ents:[],parts:[],next:60,beat:0,sw:0,sr:0,stun:0,inv:0,boost:0,combo:0,shake:0,gap:GAP,cx:0,roll:0,fin:0,gate:null,hue:0};
  if(phase=='title'){Q.D=430;Q.next=1e9;Q.v=0;HI.length=0;for(let i=0;i<=430*4+4;i++){const u=430-i/4;HI.push(u>0?Math.sin(u*.075)*u*.085:0)}Q.line[0].k='red';for(let i=0;i<9;i++)Q.line.push(mk('white',(i+1)*GAP))}}
