@@ -502,6 +502,8 @@ function goldTick(dt){for(const p of CF){if(p.up){p.vx*=Math.exp(-dt*1.5);p.vy+=
 const CG=[['#ffe48c','#c98a1c'],['#ffd04a','#b87412'],['#fff1b8','#dba637'],['#f9bc36','#a8650f'],['#ffda6b','#c07f1a']];
 function goldDraw(){const c=$('cf');if(!CF.length){if(!c.hidden)c.hidden=true;return}c.hidden=false;const w=box.clientWidth,h=box.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!=(w*d|0)||c.height!=(h*d|0)){c.width=w*d|0;c.height=h*d|0}cfc.setTransform(1,0,0,1,0,0);cfc.clearRect(0,0,c.width,c.height);const H=h*d;
  for(const p of CF){if(p.y<-.05)continue;const k=Math.cos(p.f),ca=Math.cos(p.a),sa=Math.sin(p.a),W=p.w*H,L=p.h*H*Math.max(.1,Math.abs(k));cfc.setTransform(ca,sa,-sa,ca,p.x*H,p.y*H);cfc.fillStyle=CG[p.c][k>0?0:1];cfc.beginPath();cfc.moveTo(-W/2,-L/2);cfc.quadraticCurveTo(0,-L*.5-W*.12*k,W/2,-L/2);cfc.lineTo(W/2,L/2);cfc.quadraticCurveTo(0,L*.5-W*.12*k,-W/2,L/2);cfc.fill();if(k>.86){cfc.fillStyle='#fffbe6b0';cfc.fillRect(-W*.36,-L*.34,W*.72,L*.26)}}}
+/* 속도: 시험 주소 ?v=1(또렷하게) ?v=2(아주 빠르게). 없으면 원래 속도 */
+const SV=+(/[?&]v=([12])/.exec(location.search)||[])[1]||0,SPD=(p,c)=>SV==1?12.5+15.5*Math.pow(p,1.15)+c*.12:SV==2?12+20*Math.pow(p,1.15)+c*.12:Math.min(28,13.5+9.5*p+c*.2);
 function reset(phase){hd=1e9;hx=0;CF.length=0;HI.length=0;for(let i=0;i<120;i++)HI.push(0);
  Q={phase,t:0,left:LEN,D:20,x:0,vx:0,v:phase=='title'?9:6,n:1,line:[{k:'lead',p:0,s:0,sv:0,hit:0,j:0}],ents:[],parts:[],next:60,beat:0,sw:0,sr:0,stun:0,inv:0,boost:0,combo:0,shake:0,gap:GAP,cx:0,roll:0,fin:0,gate:null,hue:0};
  if(phase=='title'){Q.D=430;Q.next=1e9;Q.v=0;HI.length=0;for(let i=0;i<=430*4+4;i++){const u=430-i/4;HI.push(u>0?Math.sin(u*.075)*u*.085:0)}Q.line[0].k='red';for(let i=0;i<9;i++)Q.line.push(mk('white',(i+1)*GAP))}}
@@ -559,8 +561,8 @@ function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{c
  else if(play){Q.left-=dt;/* 현수막은 미리 지평선 너머에 세워 두고 다가가며 떠오르게 */
  if(Q.left<=4.8&&!Q.gate){Q.gate=-Q.D-Math.max(142,Q.v*4.8+18);Q.ents=Q.ents.filter(e=>e.z>Q.gate+8)}if(Q.left<=0)Q.left=0}
  Q.stun=Math.max(0,Q.stun-dt);Q.inv=Math.max(0,Q.inv-dt);Q.boost=Math.max(0,Q.boost-dt);Q.shake=Math.max(0,Q.shake-dt*1.6);Q.gap+=(GAP-Q.gap)*Math.min(1,dt*3.2);
- let tv=Q.phase=='title'?0:Q.fin?0:Math.min(28,(13.5+9.5*p+Math.min(Q.combo,12)*.2));if(Q.stun>0)tv=5;Q.v+=(tv-Q.v)*Math.min(1,dt*(Q.fin?1.15:Q.stun>0?2:1.9));
- {const w=play&&!Q.fin?cl((Q.v-17)/11,0,1):0;Q.vw=(Q.vw||0)+(w-(Q.vw||0))*Math.min(1,dt*2.2)}
+ let tv=Q.phase=='title'?0:Q.fin?0:SPD(p,Math.min(Q.combo,12));if(Q.stun>0)tv=5;Q.v+=(tv-Q.v)*Math.min(1,dt*(Q.fin?1.15:Q.stun>0?2:1.9));
+ {const w=play&&!Q.fin?(SV?cl((Q.v-14)/(SV==1?14:17),0,1)*(SV==1?1.35:1.7):cl((Q.v-17)/11,0,1)):0;Q.vw=(Q.vw||0)+(w-(Q.vw||0))*Math.min(1,dt*2.2)}
  let st=play?steer():0;if(Q.phase=='title')st=0;
  if(Q.gate&&-Q.D-Q.gate<50||Q.fin)st=cl(st+(Q.x>5?-1:Q.x<-5?1:0)*1.2,-1,1);if(Q.fin)st=0;
  const qx0=Q.x;Q.vx+=(st*13.5-Q.vx)*Math.min(1,dt*(Q.stun>.6?1.5:6.5));Q.x+=Q.vx*dt*cl(Q.v/9,.15,1);if(Math.abs(Q.x)>W0){Q.x=Math.sign(Q.x)*W0;Q.vx*=.4}
@@ -734,7 +736,7 @@ function view(dtv){Q.gp=null;let ga=0;const gz=Math.round((Q.glow||0)*20)/20;if(
  if(Q.ga)birds((Q.fin-Q.ga-.3)%16,zl-15,t);
  for(const p of Q.parts){const k=p.sz*Math.min(1,p.l*2.5);put('s1',mat(p.x,hh(p.x,p.z)+p.y,p.z,k),p.c,p.e||0)}
  for(let i=0;i<(Q.v>3?3:0);i++){const z=zl+i*GAP,x=px(z);for(let j=0;j<20;j++){const u=(t*2.6+R(i*16+j))%1,o=j%2?1:-1;put('s1',mat(x+o*(.5+u*(1+R(j*3+i))),hh(x,z)+Math.sin(u*3.1)*(.35+R(j+i)*.65)*.8,z-.6+u*3.4+R(j)*.6,.048*(1-u)*(.5+R(j*5+i))+.01),SN,0)}}
- if(Q.boost>0&&!calm)for(let i=0;i<16;i++){const z=zl+8-((t*-46+i*7.3)%62+62)%62;put('s1',mat(Q.cx+(i%2?1:-1)*(4+R(i)*9),2+R(i+4)*5,z,.03,.03,2.2),SN,5)}
+ const sl=SV?Math.round(cl((Q.v-19)/9,0,1)*(SV==1?14:20)):Q.boost>0?16:0;if(sl&&!Q.fin&&!calm)for(let i=0;i<sl;i++){const z=zl+8-((t*-46+i*7.3)%62+62)%62;put('s1',mat(Q.cx+(i%2?1:-1)*(4+R(i)*9),2+R(i+4)*5,z,.03,.03,2.2),SN,5)}
  let PLv=[0,0,0,0];if(TL()){const as=Math.max(cv.width/cv.height,1.6),xf=px(zl),E0=[xf+3.4,zl-5.6],F0=[-1.78,7],fl=Math.hypot(...F0),f=[F0[0]/fl,F0[1]/fl],L=[f[1],-f[0]],at=(d,k)=>{const l=d*.42*as*k;return[E0[0]+f[0]*d+L[0]*l,E0[1]+f[1]*d+L[1]*l]};
   const P=at(8.6,.97),ya=Math.atan2(-L[1],L[0]);on(md.post,P[0],P[1],1.02,ya);const lp=at(8.6,.97-1.07/(8.6*.42*as));PLv=[lp[0],2.7,lp[1],2.1+Math.sin(t*7)*.06+Math.sin(t*3.1)*.05];
   const w=s.snow.map(v=>v*.98);for(const[d,k,r,h]of[[6.2,1.06,1.5,.8],[4.3,1.02,1.0,.66],[3.2,.72,.9,.34],[8.8,1.12,1.6,.9]]){const q=at(d,k);put('s3',mat(q[0],hh(...q)-.12,q[1],r*1.25,h,r),w,0)}
