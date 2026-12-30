@@ -797,8 +797,8 @@ $('sv').hidden=!PLUS.card;$('sv').onclick=async()=>{const b=await card();if(!b)r
  $('cs').onclick=async()=>{const u='https://ssuns-day.github.io/sheep-sled/',t='양 '+Q.n+'마리와 새해 첫 해를 봤어요!';if(navigator.share){try{await navigator.share({title:'해돋이 양썰매',text:t,url:u})}catch{}return}
   let ok=false;try{await navigator.clipboard.writeText(t+' '+u);ok=true}catch{const a=document.createElement('textarea');a.value=t+' '+u;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}$('cs').textContent=ok?'링크를 복사했어요':'복사가 안 돼요'}};
 $('cx').onclick=()=>{$('cd').hidden=true};
-/* 카카오톡, 인스타그램 등 앱 안의 브라우저인지. 0.8초 뒤 나타나 3초 보이고 사라짐(열 때 한 번) */
-if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|Line\/|DaumApps|Twitter|Snapchat|everytimeApp|BAND\/|Threads|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent)||/iP(hone|od|ad)/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone){setTimeout(()=>$('ext').classList.add('on'),800);setTimeout(()=>$('ext').classList.remove('on'),4300)}
+/* 카카오톡, 인스타그램 등 앱 안의 브라우저인지. 0.6초 뒤 나타나 3초 보이고 사라짐(열 때 한 번). 주소 끝에 ?ext를 붙이면 어디서나 보임(확인용) */
+if(/[?&]ext\b/.test(location.search)||/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|Line\/|DaumApps|Twitter|Snapchat|everytimeApp|BAND\/|Threads|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent)||/iP(hone|od|ad)/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone){/* 첫 화면이 실제로 그려지고, 보이는 상태일 때부터 시간을 잼 */const show=()=>{if(document.hidden||$('go').disabled||!TL())return setTimeout(show,300);requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{$('ext').classList.add('on');setTimeout(()=>$('ext').classList.remove('on'),3600)},600)))};show()}
 $('re').onclick=()=>{snd();baa(1);start(1)};$('how').onclick=()=>{if(Q.intro>.5){Q.intro=.5001;Q.next=Math.min(Q.next,Q.D+84)}};
 $('mute').onclick=()=>{mute=!mute;if(mg)mg.gain.value=mute?0:.55;$('mute').setAttribute('aria-pressed',mute);$('mute').setAttribute('aria-label',mute?'소리 켜기':'소리 끄기')};
 /* 나가면 달리던 판을 멈춰 두고, 돌아와 '계속 달리기'를 누르면 소리까지 이어짐 */
