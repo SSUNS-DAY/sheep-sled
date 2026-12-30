@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>해돋이 양썰매</title>
 <meta name="description" content="해돋이에 최대한 많은 양을 데려가 주세요!">
-<meta property="og:type" content="website"><meta property="og:url" content="https://ssuns-day.github.io/sheep-sled/"><meta property="og:title" content="해돋이 양썰매"><meta property="og:description" content="해돋이에 최대한 많은 양을 데려가 주세요!"><meta property="og:image" content="https://ssuns-day.github.io/sheep-sled/og-sunrise.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ssunss-day.github.io/sheep-sled/"><meta property="og:title" content="해돋이 양썰매"><meta property="og:description" content="해돋이에 최대한 많은 양을 데려가 주세요!"><meta property="og:image" content="https://ssunss-day.github.io/sheep-sled/og-sunrise.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="A playable 3D sledding game. Steer a fluffy sheep down an ink-painting snowy valley by tilting the phone, dragging or arrow keys, pick up running white and red sheep through the night until the sun rises, dodge rocks, and see how long your line gets.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@600&family=Jua&display=swap">
@@ -828,7 +828,7 @@ $('ck').onclick=async()=>{const U=navigator.userAgent,ios=/iP(hone|ad|od)/.test(
  const a=document.createElement('a');a.href=$('ci').src;a.download=F.name;document.body.append(a);a.click();a.remove();$('ck').textContent='저장했어요'};
 $('sv').hidden=!PLUS.card;$('sv').onclick=async()=>{const b=await card();if(!b)return;CB=b;$('ck').textContent='이미지 저장하기';if($('ci').src)URL.revokeObjectURL($('ci').src);$('ci').src=URL.createObjectURL(b);$('cp').textContent=matchMedia('(pointer:coarse)').matches?'카드를 꾹 눌러도 저장돼요':'카드를 오른쪽 클릭해도 저장돼요';$('cs').textContent='링크 공유하기';$('cd').hidden=false;$('end').style.visibility='hidden';
  /* 게임 링크를 공유. 공유 창이 없는 브라우저에서는 링크를 복사 */
- $('cs').onclick=async()=>{const u='https://ssuns-day.github.io/sheep-sled/',t='양 '+Q.n+'마리와 새해 첫 해를 봤어요!';if(navigator.share){try{await navigator.share({title:'해돋이 양썰매',text:t,url:u})}catch{}return}
+ $('cs').onclick=async()=>{const u='https://ssunss-day.github.io/sheep-sled/',t='양 '+Q.n+'마리와 새해 첫 해를 봤어요!';if(navigator.share){try{await navigator.share({title:'해돋이 양썰매',text:t,url:u})}catch{}return}
   let ok=false;try{await navigator.clipboard.writeText(t+' '+u);ok=true}catch{const a=document.createElement('textarea');a.value=t+' '+u;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}$('cs').textContent=ok?'링크를 복사했어요':'복사가 안 돼요'}};
 $('cx').onclick=()=>{$('cd').hidden=true;$('end').style.visibility=''};
 /* 카카오톡, 인스타그램 등 앱 안의 브라우저인지. 0.6초 뒤 나타나 5초 보이고 사라짐(열 때 한 번). 주소 끝에 ?ext를 붙이면 어디서나 보임(확인용) */
