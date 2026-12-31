@@ -513,7 +513,7 @@ const TL=()=>Q.phase=='title';const mk=(k,p)=>({k,p,s:0,sv:0,hit:0,j:0});
 const lanes=()=>[-8.6,-4.3,0,4.3,8.6].sort(()=>Math.random()-.5);
 const ent=(ty,x,z,o={})=>Q.ents.push({ty,x,z,vx:0,vz:0,ry:Math.PI,s:rnd(9),t:0,...o});
 /* 한 판에 나오는 양은 늘 같다: 처음 1 + 흰 양 59 + 빨간 양 8(덤 4씩) = 100. 지난 시간에 맞춰 모자란 만큼 채워 내보냄 */
-const NW=69,NR=9;
+const NW=64,NR=9;
 /* 판마다 나오는 순서를 새로 짬. 총 마릿수(NW, NR)는 항상 같음. rp: 빨간 양 시점(0~1), wa·wb·wp: 흰 양이 몰리고 뜸해지는 흐름 */
 function plan(){const g=.077,f=.91-g*(NR-1),a=[...Array(NR)].map(()=>rnd()*f).sort((x,y)=>x-y);Q.rp=a.map((v,i)=>.03+v+i*g);Q.wa=rnd(6,3)*(rnd()<.5?-1:1);Q.wb=1+Math.floor(rnd(3));Q.wp=rnd(6.283)}
 function spawn(d){if(!Q.rp)plan();const p=1-Q.left/LEN,z=-d,L=lanes(),u=cl((LEN-Q.left)/(LEN-7),0,1);Q.beat++;
