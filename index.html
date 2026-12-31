@@ -516,16 +516,16 @@ const ent=(ty,x,z,o={})=>Q.ents.push({ty,x,z,vx:0,vz:0,ry:Math.PI,s:rnd(9),t:0,.
 const NW=64,NR=9;
 /* 판마다 나오는 순서를 새로 짬. 총 마릿수(NW, NR)는 항상 같음. rp: 빨간 양 시점(0~1), wa·wb·wp: 흰 양이 몰리고 뜸해지는 흐름 */
 function plan(){const g=.077,f=.91-g*(NR-1),a=[...Array(NR)].map(()=>rnd()*f).sort((x,y)=>x-y);Q.rp=a.map((v,i)=>.03+v+i*g);Q.wa=rnd(6,3)*(rnd()<.5?-1:1);Q.wb=1+Math.floor(rnd(3));Q.wp=rnd(6.283)}
-function spawn(d){if(!Q.rp)plan();const p=1-Q.left/LEN,z=-d,L=lanes(),u=cl((LEN-Q.left)/(LEN-6.2),0,1);Q.beat++;
+function spawn(d){if(!Q.rp)plan();const p=1-Q.left/LEN,z=-d,L=lanes(),u=cl((LEN-Q.left)/(LEN-4.5),0,1);Q.beat++;
  if(Q.sr<NR&&u>=Q.rp[Q.sr]&&Q.sw>(Q.lw??-1)){Q.sr++;Q.lw=Q.sw;
   if(rnd()<.55){const x=rnd(4.5,-4.5);ent('rock',x-4.4,z,{r:rnd(.95,.6)});ent('rock',x+4.4,z,{r:rnd(.95,.6)});ent('red',x,z,{b:'gate',hx:x})}
   else{ent('red',L[0],z,{b:'run'});ent('rock',L[1],z-13,{r:rnd(.95,.6)})}return 27}
- const nr=p<.12?(rnd()<.6?1:0):p<.5?1+(rnd()<.45):2+(rnd()<.35);
+ const nr=Q.gate?+(rnd()<.6):p<.12?(rnd()<.6?1:0):p<.5?1+(rnd()<.45):2+(rnd()<.35);
  for(let i=0;i<nr;i++)ent('rock',L[i]+rnd(.9,-.9),z-rnd(5,-3),{r:.48+.54*Math.pow(rnd(),1.2)});
- const x=L[4],n=Math.min(u>=1?6:4,NW-Q.sw,Math.max(1,Math.ceil(2+Math.pow(u,1.2)*(NW-2)/* 뒤로 갈수록 조금 더 */+Q.wa*Math.sin(Q.wb*u*6.283+Q.wp)*Math.min(1,u*6,(1-u)*6)+rnd(1.2,-1.2)*(u<1)-Q.sw)));Q.sw+=n;
+ const x=L[4],last=Q.gate&&d+62>-Q.gate-26,n=last?NW-Q.sw:Math.min(u>=1?6:4,NW-Q.sw,Math.max(1,Math.ceil(2+Math.pow(u,1.4)*(NW-2)/* 뒤로 갈수록 조금 더 */+Q.wa*Math.sin(Q.wb*u*6.283+Q.wp)*Math.min(1,u*6,(1-u)*6)+rnd(1.2,-1.2)*(u<1)-Q.sw)));Q.sw+=n;
  if(n==1){const q=rnd();ent('white',x,z-6,q<.28?{b:'cross',vx:rnd()<.5?4:-4}:q<.6?{b:'run'}:q<.82?{b:'come'}:{b:'shy'})}
  else if(n==2&&rnd()<.5){ent('white',x,z-4,{b:rnd()<.5?'come':'run'});ent('white',cl(x+(x>0?-4.3:4.3),-8.6,8.6),z-14,{b:'come'})}
- else for(let i=0;i<n;i++)ent('white',x+(i%2?.5:-.5),z-4-i*3.4,{b:'herd',hx:x,s:i*.5});
+ else for(let i=0;i<n;i++)ent('white',x+(i%2?.5:-.5),z-4-i*(last?2.7:3.4),{b:'herd',hx:x,s:i*.5});
  return 30+5*p}
 const puff=(x,y,z,n,c,f=1,sz=.12)=>{for(let i=0;i<n&&Q.parts.length<230;i++){const a=rnd(6.28),h=rnd(4,1)*f;Q.parts.push({x,y,z,vx:Math.cos(a)*h,vy:rnd(5,1.5)*f,vz:Math.sin(a)*h-Q.v*.55,l:rnd(.8,.4),m:.8,c,sz:rnd(sz*1.3,sz*.6)})}};
 const wave=a=>Q.line.slice(0,14).forEach((l,i)=>{l.hit=.001+i*.05;l.am=a});
@@ -568,7 +568,7 @@ function tick(dt){Q.rt=Math.max(0,(Q.rt||0)-dt);Q.pt=Math.max(0,(Q.pt||0)-dt);{c
  if(Q.gate&&-Q.D-Q.gate<50||Q.fin)st=cl(st+(Q.x>5?-1:Q.x<-5?1:0)*1.2,-1,1);if(Q.fin)st=0;
  const qx0=Q.x;Q.vx+=(st*13.5-Q.vx)*Math.min(1,dt*(Q.stun>.6?1.5:6.5));Q.x+=Q.vx*dt*cl(Q.v/9,.15,1);if(Math.abs(Q.x)>W0){Q.x=Math.sign(Q.x)*W0;Q.vx*=.4}
  const p0=Q.D*4;Q.D+=Q.v*dt;hd=Q.D*4;hx=Q.x;if(Q.phase!='title'){const f=Math.floor(p0)+1;if(HI.length>f)HI.length=f;for(let i=f;i<=hd;i++)HI[i]=qx0+(hx-qx0)*(i-p0)/(hd-p0)}else hd=1e9;
- while(play&&!Q.gate&&Q.next<Q.D+92)Q.next+=spawn(Q.next);
+ while(play&&Q.next<Q.D+92&&(!Q.gate||Q.next<-Q.gate-26)/* 문 바로 앞까지 나옴 */)Q.next+=spawn(Q.next);if(play&&Q.gate&&!Q.last5&&Q.next>=-Q.gate-26&&Q.D+92>-Q.gate-26){Q.last5=1;/* 남은 양은 문 앞에 */const x=rnd(6,-6);for(let i=0;Q.sw<NW;i++,Q.sw++)ent('white',x+(i%2?.5:-.5),Q.gate+13+i*2.7,{b:'herd',hx:x,s:i*.5})};
  const zl=-Q.D;
  for(const e of Q.ents){const d=zl-e.z;if(e.ty=='rock'){if(play&&Q.inv<=0&&Math.abs(d)<e.r+.95&&Math.hypot(d*.85,Q.x-e.x)<e.r*.92+.55)crash(e);continue}
   if(d>58)continue;e.t+=dt;let vx=0,vz=0,sp=e.ty=='red'?1.25:1;
